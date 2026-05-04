@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow – Team Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="auth-screen" class="screen">
+    <div class="auth-container">
+      <div class="auth-logo">TaskFlow</div>
+      <p class="auth-tagline">Team productivity, simplified.</p>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+        <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Error message area -->
+      <div id="auth-error" class="error-msg hidden"></div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Your password">
+        </div>
+        <button class="btn btn-primary" onclick="login()">Login</button>
+        <p class="demo-hint">Demo Admin: admin@demo.com / admin123</p>
+        <p class="demo-hint">Demo Member: member@demo.com / member123</p>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="signup-form" class="hidden">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="signup-name" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="Min 6 characters">
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="signup-role">
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="signup()">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-screen" class="screen hidden">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-logo">TaskFlow</div>
+
+      <div class="nav-user">
+        <div class="user-avatar" id="nav-avatar">U</div>
+        <div>
+          <div class="user-name" id="nav-username">User</div>
+          <div class="user-role badge" id="nav-role">member</div>
+        </div>
+      </div>
+
+      <ul class="nav-links">
+        <li><a href="#" class="nav-link active" onclick="showPage('dashboard')">📊 Dashboard</a></li>
+        <li><a href="#" class="nav-link" onclick="showPage('projects')">📁 Projects</a></li>
+        <li><a href="#" class="nav-link" onclick="showPage('tasks')">✅ All Tasks</a></li>
+        <li><a href="#" class="nav-link admin-only hidden" onclick="showPage('users')">👥 Team</a></li>
+      </ul>
+
+      <button class="btn btn-outline sidebar-logout" onclick="logout()">Logout</button>
+    </nav>
+
+    <!-- Main content area -->
+    <main class="main-content">
+
+      <!-- DASHBOARD PAGE -->
+      <div id="page-dashboard" class="page">
+        <h1 class="page-title">Dashboard</h1>
+        <div class="stats-grid" id="stats-grid">
+      
+        </div>
+        <h2 class="section-title">My Open Tasks</h2>
+        <div id="my-tasks-list" class="task-list">
+         
+        </div>
+      </div>
+
+      <!-- PROJECTS PAGE -->
+      <div id="page-projects" class="page hidden">
+        <div class="page-header">
+          <h1 class="page-title">Projects</h1>
+          <button class="btn btn-primary admin-only hidden" onclick="openModal('project-modal')">+ New Project</button>
+        </div>
+        <div id="projects-list" class="projects-grid">
+        
+        </div>
+      </div>
+
+      <!-- PROJECT DETAIL PAGE -->
+      <div id="page-project-detail" class="page hidden">
+        <div class="page-header">
+          <button class="btn btn-outline" onclick="showPage('projects')">← Back</button>
+          <h1 class="page-title" id="detail-project-name">Project</h1>
+          <button class="btn btn-primary" onclick="openTaskModal()">+ New Task</button>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar"><div class="progress-fill" id="detail-progress"></div></div>
+          <span id="detail-progress-label">0%</span>
+        </div>
+        <div id="detail-tasks" class="task-board">
+         
+        </div>
+      </div>
+
+      <!-- ALL TASKS PAGE -->
+      <div id="page-tasks" class="page hidden">
+        <div class="page-header">
+          <h1 class="page-title">All Tasks</h1>
+        </div>
+        <div class="filters">
+          <select id="filter-status" onchange="loadTasks()">
+            <option value="">All Statuses</option>
+            <option value="todo">To Do</option>
+            <option value="in_progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+          <select id="filter-priority" onchange="loadTasks()">
+            <option value="">All Priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <select id="filter-assigned" onchange="loadTasks()">
+            <option value="">All Assignees</option>
+            <option value="me">Assigned to Me</option>
+          </select>
+        </div>
+        <div id="all-tasks-list" class="task-list"><!-- Filled by JS --></div>
+      </div>
+
+      <!-- USERS PAGE (Admin only) -->
+      <div id="page-users" class="page hidden">
+        <h1 class="page-title">Team Members</h1>
+        <div id="users-list" class="users-grid"><!-- Filled by JS --></div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Project Modal -->
+  <div id="project-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>New Project</h2>
+        <button onclick="closeModal('project-modal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Name *</label>
+        <input type="text" id="project-name" placeholder="Project name">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="project-desc" rows="3" placeholder="What is this project about?"></textarea>
+      </div>
+      <div id="project-modal-error" class="error-msg hidden"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('project-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="createProject()">Create Project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="task-modal-title">New Task</h2>
+        <button onclick="closeModal('task-modal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="task-title" placeholder="Task title">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="task-desc" rows="2" placeholder="Optional details"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Status</label>
+          <select id="task-status">
+            <option value="todo">To Do</option>
+            <option value="in_progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select id="task-priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Due Date</label>
+          <input type="date" id="task-due">
+        </div>
+        <div class="form-group admin-only hidden">
+          <label>Assign To</label>
+          <select id="task-assignee">
+            <option value="">Unassigned</option>
+          </select>
+        </div>
+      </div>
+      <div id="task-modal-error" class="error-msg hidden"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('task-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
